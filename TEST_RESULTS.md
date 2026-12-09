@@ -30,3 +30,20 @@ The entrypoint rejects, before writing anything: length outside
 anything other than exactly one sentence ending in a single full stop,
 and any `!` or `?`. After writing, it reads `entry.txt` back and
 fails if the round-trip differs from the line.
+
+## Revision run (validation hardening, 2026-12-09)
+
+Two validation improvements, entry text unchanged:
+
+1. The 200-character cap now counts Unicode code points
+   (`[...ENTRY].length`) instead of UTF-16 code units
+   (`ENTRY.length`), so an astral character would not be
+   double-counted.
+2. New rejects: tabs/control characters, and a space stranded
+   before `;`, `,` or `.` punctuation.
+
+Re-run: `MAKEFUN_OUTPUT_DIR=/tmp/revisi-u-pad1221-the-funniest-lazy-one-liner-f1153ad7 node main.ts`
+(Node v24.22.1) — exit 0, stdout is the entry line above. `cmp` of
+the written file against the repo `entry.txt`: identical, 142 bytes,
+sha256 `7be667bf366a6f6961dea1c8029ace05be8485d4d4988da514739a4717b95ad2`
+for both, 142 characters, 1 line, 1 full stop, no trailing newline.
